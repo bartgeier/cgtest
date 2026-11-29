@@ -46,7 +46,7 @@ Just download cgtest.c.  // It's all you need.
 ## Download cgtest.c
 
 ```
-curl -fL -o cgtest.c https://github.com/bartgeier/cgtest/raw/refs/tags/v0.1.3/cgtest.c
+curl -fL -o cgtest.c https://github.com/bartgeier/cgtest/raw/refs/tags/v0.1.4/cgtest.c
 ```
 ## Compile cgtest
 
@@ -121,7 +121,7 @@ When a new version of cgtest is installed, update an existing project as follows
 1. Delete the project's `cgtest.h`:
 
    ```text
-   examples/mathlib/cgtest.h
+   examples/mathlib/cgtest/cgtest.h
    ```
 
 2. Run:

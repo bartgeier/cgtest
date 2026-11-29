@@ -14,7 +14,7 @@
 
 #include <stdio.h>
 
-#define CGTEST_VERSION "0.1.3"
+#define CGTEST_VERSION "0.1.4"
 
 static void print_help(void)
 {
