@@ -81,7 +81,9 @@ What the project should NOT do.
     (could not parse it to check for missing fields)") rather than reporting the same "left
     unchanged" it would for a file that's already fully up to date - otherwise a developer fixing
     a typo'd cgtest-project.json (e.g. a stray trailing comma) has no way to tell those two cases
-    apart from `--init`'s output alone. This never applies to the 5 required fields
+    apart from `--init`'s output alone.
+    So that such a typo doesn't stay hidden until `--init` is used, `-r`/`--run` still
+    accepts a file with a missing or extra comma but prints a warning about it on stderr. This never applies to the 5 required fields
     (compiler_command/include_paths/source_files/output_path/test_directories) - none of them has
     a sensible project-agnostic default the way a boolean flag defaulting to its old, pre-flag
     behavior does.

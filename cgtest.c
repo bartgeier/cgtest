@@ -2379,6 +2379,8 @@ typedef struct {
     CPathList  test_directories;  /* absolute dirs scanned for test_*.c files */
     int        msvc;              /* optional, defaults to 0; see cgtest_runner.h */
     int        single_translation_unit; /* optional, defaults to 0; see cgtest_runner.h */
+    int        bad_separators;    /* nonzero: loaded, but a comma is missing or extra, so
+                                   * it is not valid JSON and --init cannot patch it */
 } CGTestProject;
 
 /* Parses "json" (a "length"-byte buffer, not necessarily NUL-terminated)
@@ -2754,6 +2756,15 @@ CGTestProject cgtest_project_parse(const char *json, size_t length, const char *
                 CGTEST_PROJECT_FIELD_NAMES[i], strlen(CGTEST_PROJECT_FIELD_NAMES[i]), "\"");
             return cgtest_project_fail(&project, error_buf);
         }
+    }
+
+    /* jsmn accepts a missing or extra comma, --init's stricter scan does
+     * not - flag such a file so --run can warn about it. */
+    {
+        int has_msvc;
+        int has_single_translation_unit;
+        project.bad_separators = !cgtest_project_scan_optional_fields(json, length, &has_msvc,
+                                                                      &has_single_translation_unit);
     }
 
     project.ok = 1;
@@ -9495,7 +9506,7 @@ static void print_help(void)
 }
 
 /* Verbatim copy of this repo's own LICENSE file (MIT, covering cgtest
- * itself plus the vendored third_party/arq and third_party/jsmn) - kept
+ * itself plus the vendored third_party/ libraries) - kept
  * in sync by hand, not read from disk, since a downstream build (in
  * particular the single-file cgtest.c amalgamation - see
  * amalgamate_cgtest.c) has no LICENSE file sitting next to it at
@@ -9511,6 +9522,7 @@ static void print_license(void)
     printf("Copyright (c) 2026 Bernhard Bertrand (https://github.com/bartgeier/cgtest)\n");
     printf("Copyright (c) 2010 Serge A. Zaitsev (https://github.com/zserge/jsmn)\n");
     printf("Copyright (c) 2026 Bernhard Bertrand (https://github.com/bartgeier/arq)\n");
+    printf("Copyright (c) 2026 Bernhard Bertrand (https://github.com/bartgeier/gen_compile_commands_json)\n");
     printf("\n");
     printf("Permission is hereby granted, free of charge, to any person obtaining a copy\n");
     printf("of this software and associated documentation files (the \"Software\"), to deal\n");
@@ -9608,7 +9620,12 @@ int main(int argc, char **argv)
             fprintf(stderr, "cgtest: %s\n", project.error);
             exit_code = 1;
         } else {
-            CGTestRunResult result = cgtest_runner_run(&project);
+            CGTestRunResult result;
+            if (project.bad_separators) {
+                fprintf(stderr, "cgtest: warning: cgtest-project.json is not valid JSON "
+                                "(missing or extra comma); --init cannot update it\n");
+            }
+            result = cgtest_runner_run(&project);
             if (!result.ok) {
                 fprintf(stderr, "cgtest: %s\n", result.error);
                 exit_code = 1;
