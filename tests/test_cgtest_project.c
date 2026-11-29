@@ -529,6 +529,78 @@ void test_scan_optional_fields_rejects_non_object_top_level(void)
     CHECK(!cgtest_project_scan_optional_fields(json, strlen(json), &has_msvc, &has_stu));
 }
 
+void test_parse_valid_json_has_no_bad_separators(void)
+{
+    const char *json =
+        "{"
+        "\"compiler_command\": \"gcc\","
+        "\"include_paths\": [],"
+        "\"source_files\": [],"
+        "\"output_path\": \"./build\","
+        "\"test_directories\": [\".\"]"
+        "}";
+    CGTestProject project = cgtest_project_parse(json, strlen(json), "/base");
+
+    CHECK(project.ok);
+    CHECK(!project.bad_separators);
+
+    cgtest_project_free(&project);
+}
+
+void test_parse_flags_trailing_comma_after_last_field(void)
+{
+    const char *json =
+        "{"
+        "\"compiler_command\": \"gcc\","
+        "\"include_paths\": [],"
+        "\"source_files\": [],"
+        "\"output_path\": \"./build\","
+        "\"test_directories\": [\".\"],"
+        "}";
+    CGTestProject project = cgtest_project_parse(json, strlen(json), "/base");
+
+    CHECK(project.ok);
+    CHECK(project.bad_separators);
+
+    cgtest_project_free(&project);
+}
+
+void test_parse_flags_trailing_comma_in_array(void)
+{
+    const char *json =
+        "{"
+        "\"compiler_command\": \"gcc\","
+        "\"include_paths\": [],"
+        "\"source_files\": [],"
+        "\"output_path\": \"./build\","
+        "\"test_directories\": [\".\",]"
+        "}";
+    CGTestProject project = cgtest_project_parse(json, strlen(json), "/base");
+
+    CHECK(project.ok);
+    CHECK(project.bad_separators);
+
+    cgtest_project_free(&project);
+}
+
+void test_parse_flags_missing_comma_in_array(void)
+{
+    const char *json =
+        "{"
+        "\"compiler_command\": \"gcc\","
+        "\"include_paths\": [],"
+        "\"source_files\": [],"
+        "\"output_path\": \"./build\","
+        "\"test_directories\": [\".\" \"tests\"]"
+        "}";
+    CGTestProject project = cgtest_project_parse(json, strlen(json), "/base");
+
+    CHECK(project.ok);
+    CHECK(project.bad_separators);
+
+    cgtest_project_free(&project);
+}
+
 typedef struct {
     const char *name;
     void (*fn)(void);
@@ -563,7 +635,11 @@ int main(void)
         { "test_scan_optional_fields_reports_only_msvc_present", test_scan_optional_fields_reports_only_msvc_present },
         { "test_scan_optional_fields_rejects_invalid_json", test_scan_optional_fields_rejects_invalid_json },
         { "test_scan_optional_fields_rejects_unknown_key", test_scan_optional_fields_rejects_unknown_key },
-        { "test_scan_optional_fields_rejects_non_object_top_level", test_scan_optional_fields_rejects_non_object_top_level }
+        { "test_scan_optional_fields_rejects_non_object_top_level", test_scan_optional_fields_rejects_non_object_top_level },
+        { "test_parse_valid_json_has_no_bad_separators", test_parse_valid_json_has_no_bad_separators },
+        { "test_parse_flags_trailing_comma_after_last_field", test_parse_flags_trailing_comma_after_last_field },
+        { "test_parse_flags_trailing_comma_in_array", test_parse_flags_trailing_comma_in_array },
+        { "test_parse_flags_missing_comma_in_array", test_parse_flags_missing_comma_in_array }
     };
     size_t count = sizeof(cases) / sizeof(cases[0]);
     size_t i;

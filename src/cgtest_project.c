@@ -332,6 +332,15 @@ CGTestProject cgtest_project_parse(const char *json, size_t length, const char *
         }
     }
 
+    /* jsmn accepts a missing or extra comma, --init's stricter scan does
+     * not - flag such a file so --run can warn about it. */
+    {
+        int has_msvc;
+        int has_single_translation_unit;
+        project.bad_separators = !cgtest_project_scan_optional_fields(json, length, &has_msvc,
+                                                                      &has_single_translation_unit);
+    }
+
     project.ok = 1;
     project.error = NULL;
     return project;

@@ -144,7 +144,12 @@ int main(int argc, char **argv)
             fprintf(stderr, "cgtest: %s\n", project.error);
             exit_code = 1;
         } else {
-            CGTestRunResult result = cgtest_runner_run(&project);
+            CGTestRunResult result;
+            if (project.bad_separators) {
+                fprintf(stderr, "cgtest: warning: cgtest-project.json is not valid JSON "
+                                "(missing or extra comma); --init cannot update it\n");
+            }
+            result = cgtest_runner_run(&project);
             if (!result.ok) {
                 fprintf(stderr, "cgtest: %s\n", result.error);
                 exit_code = 1;

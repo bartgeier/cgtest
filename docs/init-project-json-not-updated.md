@@ -2,9 +2,10 @@
 
 ## Status
 
-Cause confirmed, **not fixed yet**. The trailing comma in
-`examples/mathlib/cgtest/cgtest-project.json` needs to be removed. Whether
-`--run` should also reject such files is still open (see "Fix").
+**Fixed.** The trailing comma is removed from
+`examples/mathlib/cgtest/cgtest-project.json`, and `--run` now prints a
+warning for a file with a missing or extra comma, then carries on. The
+rest of this document describes the problem as it was found.
 
 ## Observed symptoms
 
@@ -79,13 +80,11 @@ JSON since then. The mathlib example is the only `cgtest-project.json` in
 
 ## Fix
 
-1. **Required:** remove the trailing comma in
-   `examples/mathlib/cgtest/cgtest-project.json`.
-2. **Open decision:** `--run` accepts a file that `--init` rejects, so the
-   problem stays hidden until someone runs `--init`. Options:
-   - `--run` also rejects invalid JSON (consistent, but breaks existing
-     projects with such typos), or
-   - `--run` prints a warning and keeps going.
-3. **Optional:** make the `--init` message more specific, e.g. say that the
-   file isn't valid JSON and where (`unexpected ',' before '}'`), instead
-   of "could not parse it".
+1. The trailing comma in `examples/mathlib/cgtest/cgtest-project.json` is
+   removed.
+2. `--run` still accepts a file that `--init` rejects, but warns on stderr:
+   `cgtest: warning: cgtest-project.json is not valid JSON (missing or extra
+   comma); --init cannot update it`. Rejecting the file was decided against,
+   because it would break existing projects with such typos.
+3. Not done (optional): a more specific `--init` message that says what is
+   wrong and where.
