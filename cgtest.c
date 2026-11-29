@@ -9506,7 +9506,7 @@ static void print_help(void)
 }
 
 /* Verbatim copy of this repo's own LICENSE file (MIT, covering cgtest
- * itself plus the vendored third_party/arq and third_party/jsmn) - kept
+ * itself plus the vendored third_party/ libraries) - kept
  * in sync by hand, not read from disk, since a downstream build (in
  * particular the single-file cgtest.c amalgamation - see
  * amalgamate_cgtest.c) has no LICENSE file sitting next to it at
@@ -9522,6 +9522,7 @@ static void print_license(void)
     printf("Copyright (c) 2026 Bernhard Bertrand (https://github.com/bartgeier/cgtest)\n");
     printf("Copyright (c) 2010 Serge A. Zaitsev (https://github.com/zserge/jsmn)\n");
     printf("Copyright (c) 2026 Bernhard Bertrand (https://github.com/bartgeier/arq)\n");
+    printf("Copyright (c) 2026 Bernhard Bertrand (https://github.com/bartgeier/gen_compile_commands_json)\n");
     printf("\n");
     printf("Permission is hereby granted, free of charge, to any person obtaining a copy\n");
     printf("of this software and associated documentation files (the \"Software\"), to deal\n");
